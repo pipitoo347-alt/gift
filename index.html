@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Thiệp sinh nhật</title>
+<style>
+  :root{
+    --pink1:#ffd7e8;
+    --pink2:#ffb6d5;
+    --accent:#ff3e9e;
+    --soft:#fff5fb;
+  }
+  html,body{height:100%;margin:0;font-family:"Comic Sans MS",cursive;overflow:hidden}
+  body{
+    background: linear-gradient(180deg,var(--pink1),var(--pink2));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#333;
+  }
+
+  .wrap{width:100%;max-width:780px;margin:20px auto;position:relative;padding:28px;box-sizing:border-box}
+  .card{
+    background:linear-gradient(180deg,var(--soft),#fff);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.12);
+    text-align:center;
+    position:relative;
+    z-index:20;
+  }
+
+  h1{margin:6px 0 12px;font-size:30px;color:var(--accent);text-shadow:0 4px 18px rgba(255,255,255,0.6)}
+  .subtitle{color:#b6407a;margin-bottom:6px}
+
+  .question, #password-screen, #letter-screen{display:none}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
+  button.opt{padding:10px 16px;border-radius:12px;border:none;background:linear-gradient(180deg,#ff7ab3,#ff4f9a);color:white;cursor:pointer;box-shadow:0 6px 16px rgba(255,82,147,0.18)}
+  input#pw{padding:10px;border-radius:10px;border:1px solid #ffd0ea;text-align:center;width:200px;outline:none;box-shadow:inset 0 2px 6px rgba(255,182,203,0.2)}
+  .small{font-size:14px;color:#b23a7a;margin-top:8px}
+
+  #letter{background:linear-gradient(180deg,#fff,#fff6fb);padding:18px;border-radius:16px;margin-top:14px;font-size:17px;line-height:1.5;color:#6a2a52;box-shadow:inset 0 2px 12px rgba(255,0,140,0.03)}
+
+  .falling-item{
+    position:fixed;
+    top:-50px;
+    font-size:22px;
+    pointer-events:none;
+    z-index:15;
+    will-change: transform, opacity;
+    opacity:0.95;
+  }
+
+  #fwCanvas{position:fixed;inset:0;pointer-events:none;z-index:10}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <canvas id="fwCanvas"></canvas>
+
+  <div class="card" id="game">
+    <h1>Cho hỏi xíu nhaaa 🎀</h1>
+    <div class="subtitle">Trả lời 4 câu rồi nhập mật khẩu mở thư bí mật</div>
+
+    <div id="q1" class="question">
+      <h2>Câu 1: Ngọc Giàu có dễ thương khum?</h2>
+      <div class="row">
+        <button class="opt" onclick="answer('q1','q2','d', this)">a. Bình thường</button>
+        <button class="opt" onclick="answer('q1','q2','d', this)">b. Cũng cũng</button>
+        <button class="opt" onclick="answer('q1','q2','d', this)">c. Không biết</button>
+        <button class="opt" onclick="answer('q1','q2','d', this)">d. Quá xá dễ thương</button>
+      </div>
+    </div>
+
+    <div id="q2" class="question">
+      <h2>Câu 2: Ngọc Giàu thích màu gì nhất?</h2>
+      <div class="row">
+        <button class="opt" onclick="answer('q2','q3','d', this)">a. Trắng</button>
+        <button class="opt" onclick="answer('q2','q3','d', this)">b. Đen</button>
+        <button class="opt" onclick="answer('q2','q3','d', this)">c. Xanh</button>
+        <button class="opt" onclick="answer('q2','q3','d', this)">d. Hồng</button>
+      </div>
+    </div>
+
+    <div id="q3" class="question">
+      <h2>Câu 3: Hôm nay Ngọc Giàu có vui không?</h2>
+      <div class="row">
+        <button class="opt" onclick="answer('q3','q4','d', this)">a. Không</button>
+        <button class="opt" onclick="answer('q3','q4','d', this)">b. Vui</button>
+        <button class="opt" onclick="answer('q3','q4','d', this)">c. Rất vui</button>
+        <button class="opt" onclick="answer('q3','q4','d', this)">d. Phải vuii</button>
+      </div>
+    </div>
+
+    <div id="q4" class="question">
+      <h2>Câu 4: Hôm nay là ngày gì?</h2>
+      <div class="row">
+        <button class="opt" onclick="answer('q4','password-screen','d', this)">a. Ngày bình thường</button>
+        <button class="opt" onclick="answer('q4','password-screen','d', this)">b. Ngày đặc biệt</button>
+        <button class="opt" onclick="answer('q4','password-screen','d', this)">c. Ngày của tình bạn</button>
+        <button class="opt" onclick="answer('q4','password-screen','d', this)">d. Sinh nhật Ngọc Giàu</button>
+      </div>
+    </div>
+
+    <div id="password-screen">
+      <h2>Nhập ngày sinh để mở thư 🎁</h2>
+      <div style="margin-top:12px">
+        <input id="pw" placeholder="VD: 22012025" />
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="opt" onclick="checkPassword()">Mở thư</button>
+      </div>
+      <div class="small">Gợi ý: ngày tháng năm (vd: 04122007)</div>
+    </div>
+
+    <div id="letter-screen">
+      <h2>🎉 Chúc Mừng Sinh Nhật Ngọc Giàu 🎉</h2>
+      <div id="letter">
+        Chúc Ngọc Giàu sinh nhật vui vẻ. Tuổi 18 đủ tuổi trưởng thành ròi nhaa, nhưng tui mong
+        tâm hồn bà lúc nào cũng vô tư, vui vẻ. Tui quý Ngọc Giàu lắm lắm lun 💖
+        祝你有一個快樂的生日!
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<audio id="music" src="thap_roi_tu_do.mp3" preload="auto" loop></audio>
+
+<script>
+const qIds=['q1','q2','q3','q4'];
+qIds.forEach(id=>document.getElementById(id).style.display='none');
+document.getElementById('q1').style.display='block';
+
+function answer(current,next,correct,opt){
+  if(opt.textContent.trim().startsWith(correct) || opt.textContent.includes(correct)){
+    document.getElementById(current).style.display='none';
+    document.getElementById(next).style.display='block';
+  } else {
+    alert('Sai rồi 😢, chọn lại đi nè!');
+  }
+}
+
+/* ========= password ========= */
+const CORRECT = '04122007';
+const music = document.getElementById('music');
+
+function checkPassword(){
+  const pw = document.getElementById('pw').value.trim();
+  if(pw===CORRECT){
+    // bắt user click để cho phép nhạc autoplay
+    document.body.addEventListener('click', playMusicOnce, {once:true});
+    revealCard();
+  } else alert('Sai mật khẩu 😢');
+}
+
+function playMusicOnce(){
+  music.currentTime=0;
+  music.volume=1;
+  music.play().catch(()=>{ alert('Nhạc chưa phát được do trình duyệt chặn. Click lại màn hình để bật.'); });
+}
+
+/* ========= reveal ========= */
+function revealCard(){
+  document.getElementById('password-screen').style.display='none';
+  document.getElementById('letter-screen').style.display='block';
+  spawnFalling(18,140);
+}
+
+/* ========= falling items ========= */
+const fallingIcons = ["🎈","🎀","🎂","💖"];
+function spawnFalling(max=20,rate=160){
+  let created=0;
+  const timer = setInterval(()=>{
+    if(created>=max) { clearInterval(timer); return; }
+    created++;
+    const el = document.createElement('div');
+    el.className='falling-item';
+    el.textContent = fallingIcons[Math.floor(Math.random()*fallingIcons.length)];
+    const size=18+Math.random()*16;
+    el.style.fontSize=size+'px';
+    el.style.left=(Math.random()*90)+'vw';
+    const duration=3000+Math.random()*2000;
+    el.style.transition=`transform ${duration}ms linear, opacity ${duration}ms linear`;
+    document.body.appendChild(el);
+    requestAnimationFrame(()=> {
+      el.style.transform=`translateY(${window.innerHeight+80}px) rotate(${Math.random()*80-40}deg)`;
+      el.style.opacity=0;
+    });
+    setTimeout(()=> el.remove(), duration+50);
+  },rate);
+}
+</script>
+</body>
+</html>
